@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm install *)",
+      "PowerShell(npx vite build 2>&1)",
+      "PowerShell(npx vite --host 2>&1)"
+    ]
+  }
+}

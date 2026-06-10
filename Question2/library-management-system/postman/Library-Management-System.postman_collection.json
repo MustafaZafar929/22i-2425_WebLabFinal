@@ -1,0 +1,489 @@
+{
+  "info": {
+    "name": "Library Management System",
+    "description": "Complete API collection for the Library Management System. Includes authentication, books, borrowing, catalog management, and member management endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"Secure@123\",\n  \"phone\": \"1234567890\",\n  \"address\": \"123 Main Street, City\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a new member account. Only members can be registered through this endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.collectionVariables.set('token', jsonData.data.token);",
+                  "        console.log('Token set successfully');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@library.com\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login with email and password to receive a JWT token. The token is automatically saved to the collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
+            },
+            "description": "Get the authenticated user's profile."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Updated\",\n  \"phone\": \"9876543210\",\n  \"address\": \"456 Updated Street, City\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
+            },
+            "description": "Update the authenticated user's profile information."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Secure@123\",\n  \"newPassword\": \"NewSecure@456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "reset-password"]
+            },
+            "description": "Reset the authenticated user's password. Requires the current password."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Search & Browse Books",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/books?search=&category=&author=&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "books"],
+              "query": [
+                { "key": "search", "value": "", "description": "Search term (title, author, ISBN, description)" },
+                { "key": "category", "value": "", "description": "Filter by category" },
+                { "key": "author", "value": "", "description": "Filter by author" },
+                { "key": "page", "value": "1", "description": "Page number" },
+                { "key": "limit", "value": "10", "description": "Items per page" }
+              ]
+            },
+            "description": "Search and browse books in the library catalog. Supports search by title, author, ISBN, and description."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Borrowing",
+      "item": [
+        {
+          "name": "Borrow Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"REPLACE_WITH_BOOK_ID\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/borrow",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "borrow"]
+            },
+            "description": "Borrow a book by its ID. Only members can borrow books (max 5 at a time)."
+          },
+          "response": []
+        },
+        {
+          "name": "View Borrow History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/borrow?status=&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "borrow"],
+              "query": [
+                { "key": "status", "value": "", "description": "Filter by status: borrowed, returned, overdue" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "View the authenticated user's borrow history."
+          },
+          "response": []
+        },
+        {
+          "name": "Return Book",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/borrow/REPLACE_WITH_BORROW_ID/return",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "borrow", "REPLACE_WITH_BORROW_ID", "return"]
+            },
+            "description": "Return a borrowed book by borrow record ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Renew Book",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/borrow/REPLACE_WITH_BORROW_ID/renew",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "borrow", "REPLACE_WITH_BORROW_ID", "renew"]
+            },
+            "description": "Renew a borrowed book (extends due date by 14 days, max 3 renewals)."
+          },
+          "response": []
+        },
+        {
+          "name": "View Overdue Borrowings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/borrow/overdue?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "borrow", "overdue"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "View all overdue borrowings. Requires librarian or admin role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Catalog Management",
+      "item": [
+        {
+          "name": "Add Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"New Book Title\",\n  \"author\": \"Author Name\",\n  \"isbn\": \"978-0-00-000000-1\",\n  \"category\": \"Fiction\",\n  \"description\": \"A description of the book\",\n  \"totalCopies\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog"]
+            },
+            "description": "Add a new book to the catalog. Requires librarian or admin role."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Book",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Book Title\",\n  \"totalCopies\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/REPLACE_WITH_BOOK_ID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "REPLACE_WITH_BOOK_ID"]
+            },
+            "description": "Update a book's information. Requires librarian or admin role."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Book",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/REPLACE_WITH_BOOK_ID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "REPLACE_WITH_BOOK_ID"]
+            },
+            "description": "Delete a book from the catalog. Cannot delete if book has active borrows. Requires librarian or admin role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Member Management",
+      "item": [
+        {
+          "name": "View All Members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/members?status=&role=&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "members"],
+              "query": [
+                { "key": "status", "value": "", "description": "Filter by status: active, suspended" },
+                { "key": "role", "value": "", "description": "Filter by role: member, librarian, admin" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "View all members. Requires librarian or admin role."
+          },
+          "response": []
+        },
+        {
+          "name": "Suspend Member",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"suspended\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/members/REPLACE_WITH_MEMBER_ID/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "members", "REPLACE_WITH_MEMBER_ID", "status"]
+            },
+            "description": "Suspend a member account. Cannot suspend admin accounts. Requires librarian or admin role."
+          },
+          "response": []
+        },
+        {
+          "name": "Activate Member",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/members/REPLACE_WITH_MEMBER_ID/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "members", "REPLACE_WITH_MEMBER_ID", "status"]
+            },
+            "description": "Activate a suspended member account. Requires librarian or admin role."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
